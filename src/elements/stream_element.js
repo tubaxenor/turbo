@@ -1,5 +1,5 @@
 import { StreamActions } from "../core/streams/stream_actions"
-import { nextRepaint } from "../util"
+import { activateScriptElement, nextRepaint } from "../util"
 
 // <turbo-stream action=replace target=id><template>...
 
@@ -123,7 +123,12 @@ export class StreamElement extends HTMLElement {
    * Gets the contents of the main `<template>`.
    */
   get templateContent() {
-    return this.templateElement.content.cloneNode(true)
+    const content = this.templateElement.content.cloneNode(true)
+    for (const inertScriptElement of content.querySelectorAll("script")) {
+      const activatedScriptElement = activateScriptElement(inertScriptElement)
+      inertScriptElement.replaceWith(activatedScriptElement)
+    }
+    return content
   }
 
   /**
